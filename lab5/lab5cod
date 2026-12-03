@@ -1,1 +1,74 @@
 
+#include <iostream>
+#include <iomanip>
+#include <cmath>
+using namespace std;
+
+int main() {
+    int n = 3, m = 2;
+    int N = 1000;
+    double cost = 30, price = 50;
+
+    double z[3] = {0.2, 0.3, 0.4};
+    double q[3][2] = {{700, 400},
+                      {800, 500},
+                      {900, 600}};
+
+    double p1 = 0.6, p2 = 0.4;
+
+    double p[2] = {
+        p1 * 0.7 + p2 * 0.4,
+        p1 * 0.3 + p2 * 0.6
+    };
+
+    double f[3][2], M[3];
+
+    cout << fixed << setprecision(2);
+
+    cout << "Imovirnosti:\n";
+    cout << "P(theta1) = " << p[0] << "\n";
+    cout << "P(theta2) = " << p[1] << "\n";
+
+    cout << "\nMatrytsia zbytkiv:\n";
+
+    for(int i = 0; i < n; i++) {
+        for(int j = 0; j < m; j++) {
+            f[i][j] = N * cost -
+                      price * (1 - z[i]) * q[i][j];
+
+            cout << setw(12) << f[i][j];
+        }
+        cout << "\n";
+    }
+
+    cout << "\nMatematychne spodivannia:\n";
+
+    for(int i = 0; i < n; i++) {
+        M[i] = 0;
+
+        for(int j = 0; j < m; j++) {
+            M[i] += p[j] * f[i][j];
+        }
+
+        cout << "x" << i + 1
+             << ": M = " << M[i] << "\n";
+    }
+
+    int optM = 0;
+
+    for(int i = 1; i < n; i++) {
+        if(M[i] < M[optM]) optM = i;
+    }
+
+    cout << "\nOptymalne rishennia: x"
+         << optM + 1 << "\n";
+
+    cout << "Znyzhennia tsiny: "
+         << z[optM] * 100 << "%\n";
+
+    cout << "Minimalni zbytky: "
+         << M[optM] << " $\n";
+
+    return 0;
+}
+
