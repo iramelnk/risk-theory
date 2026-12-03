@@ -1,1 +1,165 @@
+#include <iostream>
+#include <iomanip>
+#include <cmath>
+using namespace std;
 
+int main() {
+    const int N = 2, l = 2, m = 4, n = 3;
+
+    double f[N][m][n] = {
+        {
+            {100, 200, 300},
+            {200, 300, 400},
+            {100, 400, 700},
+            {300, 400, 500}
+        },
+        {
+            {100, 100, 100},
+            {100, 200, 300},
+            {200, 300, 400},
+            {100, 150, 200}
+        }
+    };
+
+    double p[l][n] = {
+        {0.2, 0.5, 0.3},
+        {0.3, 0.5, 0.2}
+    };
+
+    double u1 = 2.0 / 3;
+    double u2 = 1.0 / 3;
+
+    double w[N] = {0.6, 0.4};
+    double v[l] = {0.5, 0.5};
+
+    double M[m], D[m];
+    double R[m][n];
+    double K1[m], K2[m];
+    double F[N][l][m];
+    double G[m] = {0};
+
+    cout << fixed << setprecision(3);
+
+    for(int k = 0; k < N; k++) {
+        for(int s = 0; s < l; s++) {
+
+            cout << "\nF" << k + 1
+                 << " | I" << s + 1 << "\n";
+
+            for(int j = 0; j < n; j++) {
+                double best = f[k][0][j];
+
+                for(int i = 1; i < m; i++) {
+                    if(k == 0 && f[k][i][j] > best)
+                        best = f[k][i][j];
+
+                    if(k == 1 && f[k][i][j] < best)
+                        best = f[k][i][j];
+                }
+
+                for(int i = 0; i < m; i++) {
+                    if(k == 0)
+                        R[i][j] = best - f[k][i][j];
+                    else
+                        R[i][j] = f[k][i][j] - best;
+                }
+            }
+
+            cout << "Matrytsia vtrat:\n";
+
+            for(int i = 0; i < m; i++) {
+                for(int j = 0; j < n; j++) {
+                    cout << setw(10) << R[i][j];
+                }
+                cout << "\n";
+            }
+
+            for(int i = 0; i < m; i++) {
+                M[i] = 0;
+                D[i] = 0;
+                K1[i] = 0;
+
+                for(int j = 0; j < n; j++) {
+                    M[i] += p[s][j] * f[k][i][j];
+                    K1[i] += p[s][j] * R[i][j];
+                }
+
+                for(int j = 0; j < n; j++) {
+                    D[i] += p[s][j] *
+                        pow(f[k][i][j] - M[i], 2);
+                }
+
+                K2[i] = D[i];
+
+                cout << "x" << i + 1
+                     << ": M = " << M[i]
+                     << " | D = " << D[i]
+                     << " | K1 = " << K1[i]
+                     << "\n";
+            }
+
+            double min1 = K1[0], max1 = K1[0];
+            double min2 = K2[0], max2 = K2[0];
+
+            for(int i = 1; i < m; i++) {
+                if(K1[i] < min1) min1 = K1[i];
+                if(K1[i] > max1) max1 = K1[i];
+
+                if(K2[i] < min2) min2 = K2[i];
+                if(K2[i] > max2) max2 = K2[i];
+            }
+
+            cout << "\nNormuvannia ta zghortka:\n";
+
+            for(int i = 0; i < m; i++) {
+                double norm1 = 0;
+                double norm2 = 0;
+
+                if(max1 != min1)
+                    norm1 = (K1[i] - min1) /
+                            (max1 - min1);
+
+                if(max2 != min2)
+                    norm2 = (K2[i] - min2) /
+                            (max2 - min2);
+
+                F[k][s][i] = u1 * norm1 +
+                             u2 * norm2;
+
+                cout << "x" << i + 1
+                     << ": K1 = " << norm1
+                     << " | K2 = " << norm2
+                     << " | F = " << F[k][s][i]
+                     << "\n";
+            }
+        }
+    }
+
+    cout << "\nIntegralni otsinky:\n";
+
+    for(int i = 0; i < m; i++) {
+        for(int k = 0; k < N; k++) {
+            for(int s = 0; s < l; s++) {
+                G[i] += w[k] * v[s] * F[k][s][i];
+            }
+        }
+
+        cout << "x" << i + 1
+             << ": G = " << G[i] << "\n";
+    }
+
+    int opt = 0;
+
+    for(int i = 1; i < m; i++) {
+        if(G[i] < G[opt])
+            opt = i;
+    }
+
+    cout << "\nOptymalne kompromisne rishennia: x"
+         << opt + 1 << "\n";
+
+    cout << "Minimalna integralna otsinka: "
+         << G[opt] << "\n";
+
+    return 0;
+}
